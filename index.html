@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>meshcode — 3D Asset Design, Blender bpy & AI/LLM Engineering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08090C',
+            surface: '#101218',
+            surfaceHover: '#161922',
+            cyanAccent: '#00F0FF',
+            orangeAccent: '#FF5D00',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #08090C;
+      color: #F3F4F6;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(16, 18, 24, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glow-cyan {
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.18);
+    }
+    .glow-orange {
+      box-shadow: 0 0 28px rgba(255, 93, 0, 0.18);
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .badge-active {
+      background: rgba(0, 240, 255, 0.14);
+      color: #00F0FF;
+      border-color: rgba(0, 240, 255, 0.5);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-cyanAccent/30 selection:text-cyanAccent">
+
+  <!-- Navbar -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyanAccent/20 to-orangeAccent/20 border border-cyanAccent/40 flex items-center justify-center font-mono font-bold text-cyanAccent text-sm group-hover:scale-105 transition">
+          M
+        </div>
+        <span class="font-display font-bold text-xl tracking-tight text-white">mesh<span class="text-cyanAccent">code</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-gray-300">
+        <a href="#services" class="hover:text-cyanAccent transition">Services</a>
+        <a href="#projects" class="hover:text-cyanAccent transition">Projects</a>
+        <a href="#profiles" class="hover:text-cyanAccent transition">Profiles</a>
+        <a href="#contact" class="px-4 py-2 rounded-lg bg-cyanAccent text-obsidian font-semibold hover:bg-white transition glow-cyan">Hire Me</a>
+      </nav>
+      <a href="#contact" class="md:hidden px-3.5 py-1.5 rounded-lg bg-cyanAccent text-obsidian text-xs font-semibold">Hire Me</a>
+    </div>
+  </header>
+
+  <!-- Hero Section with Interactive 3D Three.js Canvas -->
+  <section id="top" class="relative min-h-screen flex items-center pt-20 pb-16 overflow-hidden grid-bg">
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-obsidian/40 to-obsidian pointer-events-none"></div>
+    <div id="hero-canvas-container" class="absolute inset-0 z-0 opacity-90"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full grid lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass border-cyanAccent/30 text-xs font-mono text-cyanAccent">
+          <span class="w-2 h-2 rounded-full bg-cyanAccent animate-pulse"></span>
+          Available for freelance &amp; contract work
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+          Hard-Surface <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyanAccent to-blue-400">3D Assets</span> &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-orangeAccent to-amber-400">AI / LLM</span> Engineering
+        </h1>
+        <p class="text-gray-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+          I build game-ready modular 3D packs and vehicles in Blender (<code class="font-mono text-cyanAccent text-sm">bpy</code>), alongside custom Python, Computer Vision, RAG, and LLM automation pipelines.
+        </p>
+
+        <div class="flex flex-wrap gap-3.5 pt-2">
+          <a href="#contact" class="px-6 py-3 rounded-xl bg-cyanAccent text-obsidian font-semibold hover:bg-white transition glow-cyan">
+            Start a Project
+          </a>
+          <a href="#projects" class="px-6 py-3 rounded-xl glass text-white font-medium hover:border-cyanAccent/50 transition">
+            Explore Work
+          </a>
+        </div>
+
+        <!-- 3D View Controls -->
+        <div class="pt-4">
+          <p class="text-xs font-mono text-gray-400 uppercase tracking-wider mb-2.5">Interactive 3D Core Mode</p>
+          <div class="inline-flex p-1 rounded-xl glass gap-1" id="mode-toggles">
+            <button data-mode="shaded" class="mode-btn badge-active px-3.5 py-1.5 rounded-lg text-xs font-mono border border-transparent transition">Shaded</button>
+            <button data-mode="wireframe" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-mono text-gray-400 border border-transparent hover:text-white transition">Wireframe</button>
+            <button data-mode="exploded" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-mono text-gray-400 border border-transparent hover:text-white transition">Exploded</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 hidden lg:flex flex-col gap-4 items-end">
+        <div class="glass rounded-2xl p-5 w-72 border-white/10">
+          <div class="text-xs font-mono text-gray-400">3D WORKFLOW</div>
+          <div class="text-lg font-display font-semibold text-white mt-1">Blender &amp; OpenSCAD</div>
+          <div class="text-xs text-gray-400 mt-1">Fixed per-asset-pack pricing. Clean topology, 2K PBR, ready for game engines.</div>
+        </div>
+        <div class="glass rounded-2xl p-5 w-72 border-orangeAccent/20">
+          <div class="text-xs font-mono text-orangeAccent">AI &amp; SOFTWARE</div>
+          <div class="text-lg font-display font-semibold text-white mt-1">Python, LLM &amp; RAG</div>
+          <div class="text-xs text-gray-400 mt-1">Custom RAG chatbots, OpenCV vision scripts, and automated workflows.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+      <div>
+        <span class="font-mono text-xs text-cyanAccent uppercase tracking-widest">Capabilities</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Two Tracks. One Builder.</h2>
+      </div>
+      <p class="text-gray-400 max-w-md text-sm">
+        Preferring clear, fixed-price deliverables and per-asset-pack quotes over bloated hourly billing.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Track 1: 3D Design -->
+      <div class="glass rounded-2xl p-8 border-cyanAccent/20 hover:border-cyanAccent/50 transition group">
+        <div class="w-12 h-12 rounded-xl bg-cyanAccent/10 border border-cyanAccent/30 flex items-center justify-center mb-6 text-cyanAccent font-mono font-bold text-lg">
+          3D
+        </div>
+        <h3 class="font-display text-2xl font-bold text-white">Blender 3D &amp; Hard-Surface Design</h3>
+        <p class="text-gray-400 text-sm mt-2 leading-relaxed">
+          Optimized, game-ready assets and custom procedural packs built with clean UVs, PBR textures, and exact export specs.
+        </p>
+        <ul class="mt-6 space-y-3 text-sm text-gray-300">
+          <li class="flex items-start gap-2.5"><span class="text-cyanAccent font-mono">01.</span> Custom low-poly &amp; hard-surface vehicles, props, and sci-fi packs</li>
+          <li class="flex items-start gap-2.5"><span class="text-cyanAccent font-mono">02.</span> Procedural Blender Python (<code class="font-mono text-xs text-cyanAccent">bpy</code>) asset generators &amp; turntable renderers</li>
+          <li class="flex items-start gap-2.5"><span class="text-cyanAccent font-mono">03.</span> Parametric CAD &amp; FPV drone frame design in OpenSCAD</li>
+          <li class="flex items-start gap-2.5"><span class="text-cyanAccent font-mono">04.</span> Exports in <code class="font-mono text-xs text-gray-200">.blend</code>, <code class="font-mono text-xs text-gray-200">.fbx</code>, <code class="font-mono text-xs text-gray-200">.obj</code> with 2K PBR maps</li>
+        </ul>
+      </div>
+
+      <!-- Track 2: AI / ML / LLM & RAG -->
+      <div class="glass rounded-2xl p-8 border-orangeAccent/20 hover:border-orangeAccent/50 transition group">
+        <div class="w-12 h-12 rounded-xl bg-orangeAccent/10 border border-orangeAccent/30 flex items-center justify-center mb-6 text-orangeAccent font-mono font-bold text-lg">
+          AI
+        </div>
+        <h3 class="font-display text-2xl font-bold text-white">ML, LLM &amp; RAG Engineering</h3>
+        <p class="text-gray-400 text-sm mt-2 leading-relaxed">
+          Production-oriented Python scripts, retrieval-augmented generation pipelines, and computer vision prototypes.
+        </p>
+        <ul class="mt-6 space-y-3 text-sm text-gray-300">
+          <li class="flex items-start gap-2.5"><span class="text-orangeAccent font-mono">01.</span> Custom LLM &amp; RAG chatbots over private docs, PDFs, and knowledge bases</li>
+          <li class="flex items-start gap-2.5"><span class="text-orangeAccent font-mono">02.</span> OpenCV &amp; pose-estimation video tracking / automated visual analysis</li>
+          <li class="flex items-start gap-2.5"><span class="text-orangeAccent font-mono">03.</span> End-to-end Python ML pipelines (<code class="font-mono text-xs text-orangeAccent">scikit-learn</code>, <code class="font-mono text-xs text-orangeAccent">PyTorch</code>, LightGBM)</li>
+          <li class="flex items-start gap-2.5"><span class="text-orangeAccent font-mono">04.</span> Workflow automation, API integrations &amp; Windows desktop utilities</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="py-24 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+      <div>
+        <span class="font-mono text-xs text-orangeAccent uppercase tracking-widest">Selected Work</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Featured Projects</h2>
+      </div>
+      <!-- Filter Tabs -->
+      <div class="flex flex-wrap gap-2" id="project-filters">
+        <button data-filter="all" class="filter-btn badge-active px-4 py-2 rounded-lg text-xs font-mono glass border-transparent transition">All</button>
+        <button data-filter="3d" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">3D Assets</button>
+        <button data-filter="ai" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">AI / LLM / RAG</button>
+        <button data-filter="tools" class="filter-btn px-4 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">Tools / CAD</button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid"></div>
+  </section>
+
+  <!-- Profiles & Storefronts Section -->
+  <section id="profiles" class="py-20 px-5 sm:px-8 max-w-7xl mx-auto">
+    <div class="mb-10">
+      <span class="font-mono text-xs text-cyanAccent uppercase tracking-widest">Links</span>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">GitHub &amp; Storefronts</h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-4" id="profiles-grid"></div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-24 px-5 sm:px-8 max-w-5xl mx-auto">
+    <div class="glass rounded-3xl p-8 sm:p-12 border-white/10 relative overflow-hidden">
+      <div class="max-w-2xl mb-8">
+        <span class="font-mono text-xs text-cyanAccent uppercase tracking-widest">Contact</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Let's Build Something</h2>
+        <p class="text-gray-400 text-sm mt-2">
+          Send a quick brief about your Blender 3D asset pack, custom hard-surface model, or AI/LLM/RAG project. Submissions go straight to
+          <a href="mailto:rlyuwin24@gmail.com" class="text-cyanAccent font-mono hover:underline">rlyuwin24@gmail.com</a>.
+        </p>
+      </div>
+
+      <form id="contact-form" class="space-y-6">
+        <div>
+          <label class="block text-xs font-mono text-gray-400 uppercase mb-2.5">What do you need?</label>
+          <div class="flex flex-wrap gap-2" id="service-pills">
+            <button type="button" data-service="3D Vehicle / Prop Pack" class="pill-btn badge-active px-3.5 py-2 rounded-lg text-xs font-mono glass border-transparent transition">3D Vehicle / Prop Pack</button>
+            <button type="button" data-service="Blender bpy Automation" class="pill-btn px-3.5 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">Blender bpy Automation</button>
+            <button type="button" data-service="LLM / RAG Pipeline" class="pill-btn px-3.5 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">LLM / RAG Pipeline</button>
+            <button type="button" data-service="OpenCV / ML Prototype" class="pill-btn px-3.5 py-2 rounded-lg text-xs font-mono glass text-gray-400 border-transparent hover:text-white transition">OpenCV / ML Prototype</button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono text-gray-400 mb-1.5">Name</label>
+            <input required name="name" type="text" placeholder="Your name" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/10 text-white text-sm focus:outline-none focus:border-cyanAccent" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-gray-400 mb-1.5">Email</label>
+            <input required name="email" type="email" placeholder="you@company.com" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/10 text-white text-sm focus:outline-none focus:border-cyanAccent" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono text-gray-400 mb-1.5">Estimated Budget (Optional)</label>
+            <input name="budget" type="text" placeholder="e.g. $250 fixed / ₹20,000" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/10 text-white text-sm focus:outline-none focus:border-cyanAccent" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-gray-400 mb-1.5">Timeline (Optional)</label>
+            <input name="timeline" type="text" placeholder="e.g. 1 week" class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/10 text-white text-sm focus:outline-none focus:border-cyanAccent" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono text-gray-400 mb-1.5">Project Details</label>
+          <textarea required name="message" rows="4" placeholder="Share reference links, target formats, polycount goals, or dataset/LLM requirements..." class="w-full px-4 py-3 rounded-xl bg-obsidian/80 border border-white/10 text-white text-sm focus:outline-none focus:border-cyanAccent resize-none"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <button id="submit-btn" type="submit" class="px-7 py-3.5 rounded-xl bg-cyanAccent text-obsidian font-semibold hover:bg-white transition glow-cyan">
+            Send Request
+          </button>
+          <a id="mailto-fallback" href="mailto:rlyuwin24@gmail.com" class="px-5 py-3.5 rounded-xl glass text-gray-300 text-sm hover:text-white transition">
+            Open in Email App
+          </a>
+        </div>
+      </form>
+
+      <!-- Submission Status Box -->
+      <div id="form-status" class="hidden mt-6 p-5 rounded-2xl bg-obsidian/90 border border-cyanAccent/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div id="status-title" class="font-display font-semibold text-cyanAccent text-base">Request sent!</div>
+            <p id="status-text" class="text-gray-300 text-xs mt-1"></p>
+          </div>
+          <button id="copy-brief-btn" type="button" class="px-3.5 py-2 rounded-lg glass text-xs font-mono text-white hover:border-cyanAccent transition shrink-0">
+            Copy Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-10 px-5 sm:px-8 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+    <div class="font-display text-white font-semibold">mesh<span class="text-cyanAccent">code</span> <span class="text-gray-500 font-normal font-sans ml-2">© 2026</span></div>
+    <div class="flex items-center gap-5 font-mono">
+      <a href="mailto:rlyuwin24@gmail.com" class="hover:text-cyanAccent transition">rlyuwin24@gmail.com</a>
+      <a href="https://github.com/Yuwin2008" target="_blank" rel="noopener" class="hover:text-white transition">GitHub</a>
+      <a href="https://www.linkedin.com/in/rl-yuwin-14a027423/" target="_blank" rel="noopener" class="hover:text-white transition">LinkedIn</a>
+    </div>
+  </footer>
+
+  <!-- Project Specification Modal -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="glass rounded-2xl max-w-xl w-full p-6 sm:p-8 border-white/15 relative">
+      <button id="close-modal" class="absolute top-5 right-5 text-gray-400 hover:text-white font-mono text-lg">&times;</button>
+      <div id="modal-tag" class="text-xs font-mono text-cyanAccent uppercase tracking-wider mb-1"></div>
+      <h3 id="modal-title" class="font-display text-2xl font-bold text-white"></h3>
+      <p id="modal-desc" class="text-gray-300 text-sm mt-3 leading-relaxed"></p>
+      <div id="modal-specs" class="mt-5 grid grid-cols-2 gap-3"></div>
+      <div id="modal-links" class="mt-6 flex flex-wrap gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // Centralized Configuration
+    const CONTACT_EMAIL = 'rlyuwin24@gmail.com';
+
+    const PROFILE_LINKS = [
+      { name: 'GitHub', handle: '@Yuwin2008', desc: 'Python, ML, LLM/RAG & code repos', url: 'https://github.com/Yuwin2008', accent: 'cyan' },
+      { name: 'LinkedIn', handle: 'rl-yuwin-14a027423', desc: '3D Design services & direct DMs', url: 'https://www.linkedin.com/in/rl-yuwin-14a027423/', accent: 'cyan' },
+      { name: 'ArtStation', handle: 'meshcode', desc: 'Renders, turntables & 3D showcase', url: 'https://www.artstation.com/meshcode', accent: 'orange' },
+      { name: 'Gumroad', handle: '@meshcode', desc: 'Digital 3D asset packs & tools', url: 'https://meshcode.gumroad.com', accent: 'orange' },
+      { name: 'itch.io', handle: 'meshcode', desc: 'Game-ready assets & prototypes', url: 'https://meshcode.itch.io', accent: 'cyan' },
+      { name: 'Freelancer.in', handle: 'MeshCode2407', desc: 'Contract 3D & ML/LLM projects', url: 'https://www.freelancer.in/u/MeshCode2407', accent: 'orange' }
+    ];
+
+    const PROJECTS = [
+      {
+        id: 'muscle-coupe',
+        category: '3d',
+        tag: 'Game-Ready Vehicle • $14.99',
+        title: 'Muscle Coupe Game Ready Asset',
+        summary: 'Low-poly Mustang-style muscle car with #Yuwin / 07 custom racing livery and 2K PBR textures.',
+        desc: 'Clean, lightweight arcade-ready Muscle Coupe modeled in Blender. Optimized for indie racing games and real-time prototypes with racing stripes, #Yuwin and 07 livery decals, and showroom turntable renders.',
+        specs: [
+          { label: 'Geometry', value: '4,820 Tris / 2,750 Verts' },
+          { label: 'Textures', value: '2048×2048 PBR' },
+          { label: 'Formats', value: '.blend, .fbx, .obj' },
+          { label: 'Livery', value: '#Yuwin / 07 Custom' }
+        ],
+        links: [
+          { label: 'ArtStation', url: 'https://www.artstation.com/meshcode' },
+          { label: 'Gumroad', url: 'https://meshcode.gumroad.com' }
+        ]
+      },
+      {
+        id: 'scifi-crates',
+        category: '3d',
+        tag: 'Procedural bpy Pack',
+        title: 'SciFi_Game_Crates_Pack_v1.0',
+        summary: '24-piece modular procedural sci-fi crate pack generated in Blender using Python (bpy).',
+        desc: 'A versatile modular collection of 24 sci-fi storage crates built via a custom Blender Python (bpy) procedural pipeline. Includes clean UVs, PBR shading, and game-ready exports.',
+        specs: [
+          { label: 'Pieces', value: '24 Modular Crates' },
+          { label: 'Pipeline', value: 'Blender Python (bpy)' },
+          { label: 'Materials', value: 'PBR Shaded + UVs' },
+          { label: 'Brand', value: 'meshcode v1.0' }
+        ],
+        links: [
+          { label: 'ArtStation', url: 'https://www.artstation.com/meshcode' },
+          { label: 'Gumroad', url: 'https://meshcode.gumroad.com' }
+        ]
+      },
+      {
+        id: 'rag-llm-pipeline',
+        category: 'ai',
+        tag: 'LLM & RAG Engineering',
+        title: 'RAG & LLM Automation Pipeline',
+        summary: 'Retrieval-augmented Q&A and document automation workflow built in Python.',
+        desc: 'End-to-end RAG architecture for ingesting private documents, chunking and embedding text, retrieving context, and generating grounded answers with LLMs for business workflows.',
+        specs: [
+          { label: 'Stack', value: 'Python, LLMs, Embeddings' },
+          { label: 'Use Case', value: 'Doc Q&A & Automation' },
+          { label: 'Deployment', value: 'Local / API Ready' },
+          { label: 'Pricing', value: 'Fixed Milestone' }
+        ],
+        links: [
+          { label: 'GitHub', url: 'https://github.com/Yuwin2008' }
+        ]
+      },
+      {
+        id: 'sceneflow-studio',
+        category: 'ai',
+        tag: 'SaaS Prototype',
+        title: 'SceneFlow Studio',
+        summary: 'LLM-powered visual explainer and 60fps HTML5 Canvas animation web application.',
+        desc: 'Interactive web prototype translating scripts into smooth 60fps HTML5 Canvas explainer animations with a structured scene timeline.',
+        specs: [
+          { label: 'Frontend', value: 'HTML5 Canvas, JS (60fps)' },
+          { label: 'Engine', value: 'LLM Script-to-Scene' },
+          { label: 'Style', value: 'Vector / Stick-Figure' },
+          { label: 'Status', value: 'Active Prototype' }
+        ],
+        links: [
+          { label: 'GitHub', url: 'https://github.com/Yuwin2008' }
+        ]
+      },
+      {
+        id: 'drone-frame',
+        category: 'tools',
+        tag: 'Parametric CAD',
+        title: 'Parametric 3" True-X Drone Frame',
+        summary: 'Enclosed 3-inch true-X FPV drone frame designed parametrically in OpenSCAD.',
+        desc: 'Code-driven mechanical frame layout built in OpenSCAD, enabling quick dimension adjustments for prop clearance, stack mounting, and protective ducts.',
+        specs: [
+          { label: 'Tool', value: 'OpenSCAD' },
+          { label: 'Layout', value: '3-inch True-X Enclosed' },
+          { label: 'Approach', value: 'Parametric Code-CAD' },
+          { label: 'Category', value: 'Hardware / Robotics' }
+        ],
+        links: [
+          { label: 'GitHub', url: 'https://github.com/Yuwin2008' }
+        ]
+      }
+    ];
+
+    // Render Profiles
+    const profilesGrid = document.getElementById('profiles-grid');
+    PROFILE_LINKS.forEach(p => {
+      const accentClass = p.accent === 'cyan' ? 'hover:border-cyanAccent/50 text-cyanAccent' : 'hover:border-orangeAccent/50 text-orangeAccent';
+      profilesGrid.innerHTML += `
+        <a href="${p.url}" target="_blank" rel="noopener" class="glass rounded-2xl p-5 border-white/10 ${accentClass} transition group block">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-white text-lg group-hover:text-current transition">${p.name}</span>
+            <span class="text-xs font-mono opacity-70">↗</span>
+          </div>
+          <div class="font-mono text-xs text-current mt-1">${p.handle}</div>
+          <p class="text-gray-400 text-xs mt-2">${p.desc}</p>
+        </a>
+      `;
+    });
+
+    // Render Projects
+    const projectsGrid = document.getElementById('projects-grid');
+    function renderProjects(filter = 'all') {
+      projectsGrid.innerHTML = '';
+      const filtered = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+      filtered.forEach(p => {
+        const tagColor = p.category === 'ai' ? 'text-orangeAccent' : 'text-cyanAccent';
+        projectsGrid.innerHTML += `
+          <div onclick="openModal('${p.id}')" class="glass rounded-2xl p-6 border-white/10 hover:border-cyanAccent/40 transition cursor-pointer flex flex-col justify-between group">
+            <div>
+              <div class="flex items-center justify-between text-xs font-mono ${tagColor} mb-3">
+                <span>${p.tag}</span>
+                <span class="text-gray-500 group-hover:text-white transition">View Specs →</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-white group-hover:text-cyanAccent transition">${p.title}</h3>
+              <p class="text-gray-400 text-sm mt-2 leading-relaxed">${p.summary}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-white/5 flex flex-wrap gap-2">
+              ${p.specs.slice(0, 2).map(s => `<span class="px-2.5 py-1 rounded-md bg-white/5 text-[11px] font-mono text-gray-300">${s.value}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      });
+    }
+    renderProjects();
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('badge-active'));
+        btn.classList.add('badge-active');
+        renderProjects(btn.dataset.filter);
+      });
+    });
+
+    // Modal Logic
+    const modal = document.getElementById('project-modal');
+    function openModal(id) {
+      const p = PROJECTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modal-tag').textContent = p.tag;
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-desc').textContent = p.desc;
+      document.getElementById('modal-specs').innerHTML = p.specs.map(s => `
+        <div class="p-3 rounded-xl bg-obsidian/80 border border-white/5">
+          <div class="text-[10px] font-mono text-gray-500 uppercase">${s.label}</div>
+          <div class="text-xs font-mono text-white mt-0.5">${s.value}</div>
+        </div>
+      `).join('');
+      document.getElementById('modal-links').innerHTML = p.links.map(l => `
+        <a href="${l.url}" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-cyanAccent/15 border border-cyanAccent/40 text-cyanAccent text-xs font-mono hover:bg-cyanAccent hover:text-obsidian transition">${l.label} ↗</a>
+      `).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    document.getElementById('close-modal').addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    // Contact Form & FormSubmit Email Delivery
+    let selectedService = '3D Vehicle / Prop Pack';
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('badge-active'));
+        btn.classList.add('badge-active');
+        selectedService = btn.dataset.service;
+      });
+    });
+
+    let lastBriefText = '';
+    const form = document.getElementById('contact-form');
+    const statusBox = document.getElementById('form-status');
+    const statusTitle = document.getElementById('status-title');
+    const statusText = document.getElementById('status-text');
+    const submitBtn = document.getElementById('submit-btn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const name = fd.get('name');
+      const email = fd.get('email');
+      const budget = fd.get('budget') || 'Not specified';
+      const timeline = fd.get('timeline') || 'Flexible';
+      const message = fd.get('message');
+
+      lastBriefText = `Service: ${selectedService}\nName: ${name}\nEmail: ${email}\nBudget: ${budget}\nTimeline: ${timeline}\nDetails: ${message}`;
+      const mailtoUrl = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`[meshcode] ${selectedService} — ${name}`)}&body=${encodeURIComponent(lastBriefText)}`;
+      document.getElementById('mailto-fallback').href = mailtoUrl;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: `[meshcode] ${selectedService} from ${name}`,
+            service: selectedService,
+            name,
+            email,
+            budget,
+            timeline,
+            message
+          })
+        });
+        if (!res.ok) throw new Error('Network error');
+        statusBox.classList.remove('hidden');
+        statusTitle.textContent = 'Request sent to ' + CONTACT_EMAIL;
+        statusTitle.className = 'font-display font-semibold text-cyanAccent text-base';
+        statusText.textContent = `Thanks ${name}! Your brief for "${selectedService}" has been delivered.`;
+        form.reset();
+      } catch (err) {
+        statusBox.classList.remove('hidden');
+        statusTitle.textContent = 'Ready to send via Email App';
+        statusTitle.className = 'font-display font-semibold text-orangeAccent text-base';
+        statusText.textContent = `Direct form delivery hit a snag—click "Open in Email App" or copy the summary below to email ${CONTACT_EMAIL}.`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Request';
+      }
+    });
+
+    document.getElementById('copy-brief-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastBriefText);
+      const btn = document.getElementById('copy-brief-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Summary'), 2000);
+    });
+
+    // Three.js Interactive Hero Scene
+    const container = document.getElementById('hero-canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.set(0, 0, 7.2);
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const coreGroup = new THREE.Group();
+    coreGroup.position.x = window.innerWidth > 1024 ? 1.8 : 0;
+    scene.add(coreGroup);
+
+    // Modular parts for Shaded / Wireframe / Exploded
+    const geoInner = new THREE.OctahedronGeometry(1.15, 0);
+    const matInner = new THREE.MeshStandardMaterial({ color: 0x0f1626, metalness: 0.7, roughness: 0.25, emissive: 0x002633 });
+    const meshInner = new THREE.Mesh(geoInner, matInner);
+    const edgeInner = new THREE.LineSegments(new THREE.EdgesGeometry(geoInner), new THREE.LineBasicMaterial({ color: 0x00F0FF }));
+    meshInner.add(edgeInner);
+
+    const geoOuter = new THREE.IcosahedronGeometry(1.9, 1);
+    const matOuter = new THREE.MeshStandardMaterial({ color: 0x161922, metalness: 0.5, roughness: 0.4, transparent: true, opacity: 0.35 });
+    const meshOuter = new THREE.Mesh(geoOuter, matOuter);
+    const edgeOuter = new THREE.LineSegments(new THREE.EdgesGeometry(geoOuter), new THREE.LineBasicMaterial({ color: 0xFF5D00, transparent: true, opacity: 0.6 }));
+    meshOuter.add(edgeOuter);
+
+    const satOffsets = [
+      new THREE.Vector3(2.2, 0.8, 0.4),
+      new THREE.Vector3(-2.1, -0.7, 0.5),
+      new THREE.Vector3(0.4, 2.1, -0.6),
+      new THREE.Vector3(-0.6, -2.0, -0.5)
+    ];
+    const satellites = satOffsets.map((off, i) => {
+      const g = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+      const m = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x00F0FF : 0xFF5D00, metalness: 0.6, roughness: 0.2 });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.copy(off);
+      mesh.userData.basePos = off.clone();
+      coreGroup.add(mesh);
+      return mesh;
+    });
+
+    coreGroup.add(meshInner, meshOuter);
+
+    // Particle field
+    const partGeo = new THREE.BufferGeometry();
+    const partCount = 260;
+    const positions = new Float32Array(partCount * 3);
+    for (let i = 0; i < partCount * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 18;
+    }
+    partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ color: 0x00F0FF, size: 0.035, transparent: true, opacity: 0.45 }));
+    scene.add(particles);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const pLight1 = new THREE.PointLight(0x00F0FF, 2.5, 20);
+    pLight1.position.set(5, 4, 5);
+    const pLight2 = new THREE.PointLight(0xFF5D00, 2.2, 20);
+    pLight2.position.set(-5, -3, 4);
+    scene.add(pLight1, pLight2);
+
+    let viewMode = 'shaded';
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('badge-active'));
+        btn.classList.add('badge-active');
+        viewMode = btn.dataset.mode;
+        const isWire = viewMode === 'wireframe';
+        matInner.wireframe = isWire;
+        matOuter.wireframe = isWire;
+        matOuter.opacity = isWire ? 0.65 : 0.35;
+      });
+    });
+
+    let mouseX = 0, mouseY = 0;
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      coreGroup.position.x = window.innerWidth > 1024 ? 1.8 : 0;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      meshInner.rotation.y += 0.006;
+      meshInner.rotation.x += 0.003;
+      meshOuter.rotation.y -= 0.0035;
+      particles.rotation.y += 0.0005;
+
+      const scaleTarget = viewMode === 'exploded' ? 1.55 : 1.0;
+      meshOuter.scale.lerp(new THREE.Vector3(scaleTarget, scaleTarget, scaleTarget), 0.06);
+      satellites.forEach((s, idx) => {
+        const target = s.userData.basePos.clone().multiplyScalar(viewMode === 'exploded' ? 1.45 : 1.0);
+        s.position.lerp(target, 0.06);
+        s.rotation.x += 0.01 + idx * 0.002;
+        s.rotation.y += 0.012;
+      });
+
+      coreGroup.rotation.y += (mouseX * 0.35 - coreGroup.rotation.y) * 0.04;
+      coreGroup.rotation.x += (mouseY * 0.25 - coreGroup.rotation.x) * 0.04;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
